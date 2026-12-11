@@ -8,11 +8,13 @@
 <link rel="preload" href="fonts/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Christmas Movie Bingo</title>
-<link rel="stylesheet" href="style.css?v=14">
+<script>try{var t=localStorage.getItem("bingo:theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <header class="site-header">
   <h1><span class="kicker">✦ A holiday-movie watch-along ✦</span>Christmas Movie <em>Bingo</em></h1>
+  <div class="theme-picker" id="theme-picker" role="group" aria-label="Color theme">Theme</div>
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-card" aria-controls="panel-card" aria-selected="true">Card</button>
     <button role="tab" id="tab-rules" aria-controls="panel-rules" aria-selected="false">Drinking rules</button>
@@ -111,8 +113,8 @@
   <pre id="share-text" class="share-text"></pre>
 </dialog>
 
-<script src="config.js?v=14"></script>
-<script src="shared.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="shared.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

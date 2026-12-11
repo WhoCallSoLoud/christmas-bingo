@@ -129,14 +129,15 @@
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
     const display = '"Bricolage Grotesque", system-ui, sans-serif', sans = '"Atkinson Hyperlegible", system-ui, sans-serif';
-    const PINE = '#17402c', GOLD = '#f1c15b', CREAM = '#fbf4e4', RED = '#b3262d', INK = '#1d2a22';
+    const cs = getComputedStyle(document.documentElement), cv_ = n => cs.getPropertyValue(n).trim();
+    const PINE = cv_('--pine-2'), GOLD = cv_('--gold-bright'), CREAM = cv_('--paper'), RED = cv_('--red'), INK = cv_('--ink');
     ctx.fillStyle = PINE; ctx.fillRect(0, 0, W, H);
-    ctx.lineWidth = 3; ctx.strokeStyle = '#e0a93b'; roundRect(ctx, 16, 16, W-32, H-32, 26); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = cv_('--gold'); roundRect(ctx, 16, 16, W-32, H-32, 26); ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = GOLD; ctx.font = `700 52px ${display}`; ctx.fillText('Christmas Movie Bingo', W/2, 98);
     ctx.fillStyle = CREAM; fitText(ctx, nickname, W - 160, 30, s => `700 ${s}px ${display}`); ctx.fillText(nickname, W/2, 142);
     const n = marks.size, l = lineCount();
-    ctx.fillStyle = '#c9d8cb'; ctx.font = `22px ${sans}`;
+    ctx.fillStyle = CREAM; ctx.font = `22px ${sans}`;
     ctx.fillText(`${n}/24 squares \u00b7 ${l} ${l === 1 ? 'line' : 'lines'}${l ? ' \u00b7 BINGO!' : ''}`, W/2, 178);
     'BINGO'.split('').forEach((L, c) => {
       const cx = pad + c * (tw + gap) + tw/2, cy = headTop + hd/2, r = Math.min(26, tw/2 - 2);
@@ -147,7 +148,7 @@
       const x = pad + (i % 5) * (tw + gap), y = gridTop + Math.floor(i / 5) * (th + gap);
       roundRect(ctx, x, y, tw, th, 12);
       if (i === FREE){
-        const g = ctx.createLinearGradient(x, y, x + tw, y + th); g.addColorStop(0, '#f6dc8f'); g.addColorStop(1, '#e0a93b'); ctx.fillStyle = g; ctx.fill();
+        const g = ctx.createLinearGradient(x, y, x + tw, y + th); g.addColorStop(0, cv_('--gold-soft')); g.addColorStop(1, cv_('--gold')); ctx.fillStyle = g; ctx.fill();
         ctx.fillStyle = RED; ctx.font = `${Math.round(tw*0.5)}px ${sans}`; ctx.textBaseline = 'middle'; ctx.fillText('\u2605', x + tw/2, y + th/2 + 2); ctx.textBaseline = 'alphabetic';
         continue;
       }
@@ -169,7 +170,7 @@
     }
     const by = gridTop + 5*th + 4*gap + 56;
     if (movie.title){ ctx.fillStyle = CREAM; fitText(ctx, '\ud83c\udfac ' + movie.title, W - 120, 28, s => `700 ${s}px ${display}`); ctx.fillText('\ud83c\udfac ' + movie.title, W/2, by); }
-    ctx.fillStyle = '#9fb8a5'; ctx.font = `18px ${sans}`;
+    ctx.fillStyle = GOLD; ctx.font = `18px ${sans}`;
     ctx.fillText(siteUrl().replace(/^https?:\/\//, ''), W/2, H - 50);
     return cv;
   }
@@ -313,4 +314,23 @@
     el.textContent = 'Could not load bingo-items.json. Serve this folder over http (for example "python3 -m http.server") instead of opening the file directly.';
     console.error(err);
   });
+
+  // theme picker
+  (function(){
+    const box = document.getElementById('theme-picker'); if (!box) return;
+    const THEMES = [['evergreen','Evergreen','#17402c'],['candy','Candy cane','#a51c26'],['midnight','Midnight','#16254d'],['cranberry','Cranberry','#5a1838'],['frost','Frost','#2b6b8f']];
+    const cur = () => document.documentElement.getAttribute('data-theme') || 'evergreen';
+    function paint(){ box.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === cur()))); }
+    THEMES.forEach(([id, name, col]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.dataset.t = id;
+      b.title = name; b.setAttribute('aria-label', name + ' theme'); b.style.background = col;
+      b.addEventListener('click', () => {
+        if (id === 'evergreen') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', id);
+        try { id === 'evergreen' ? localStorage.removeItem('bingo:theme') : localStorage.setItem('bingo:theme', id); } catch (e) {}
+        paint();
+      });
+      box.appendChild(b);
+    });
+    paint();
+  })();
 })();
