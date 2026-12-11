@@ -26,6 +26,6 @@ Add `?room=name` to the site URL (letters, numbers, `-`, `_`) to give a group it
 There are no logins, so the board runs on trust. The script recomputes lines from the squares sent, caps field lengths, ignores bad links, and never exposes card ids, but anyone could still post a made-up set of squares. Delete rows in the sheet to clean up.
 
 ## Fonts
-Headings and the B-I-N-G-O letters use Bricolage Grotesque, and body and tile text use Atkinson Hyperlegible. Both are self-hosted in `fonts/` under the SIL Open Font License (license files included).
+The site title uses Fraunces. Other headings and the B-I-N-G-O letters use Bricolage Grotesque, and body and tile text use Atkinson Hyperlegible. Both are self-hosted in `fonts/` under the SIL Open Font License (license files included).
 
 Tile text uses shorter wording for the longest squares (see `TILE_LABELS` in `shared.js`). The full text stays in `bingo-items.json` and is what shares and the leaderboard card view use.
