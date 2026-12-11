@@ -3,7 +3,7 @@
   const marksKey = seed => `bingo:marks:${seed}`;
   const $ = id => document.getElementById(id);
   const FREE = 12;
-  const { safeLink, fillCell, thumb } = window.Bingo;
+  const { safeLink, fillCell, addHeader, tileLabel, thumb } = window.Bingo;
   const movieKey = s => `bingo:movie:${s}`;
   let room = 'main';
   let items = [], seed = '', nickname = '', marks = new Set(), movie = { title: '', link: '' };
@@ -47,7 +47,7 @@
 
   function render(){
     const card = buildCard(seed);
-    const grid = $('grid'); grid.textContent = '';
+    const grid = $('grid'); grid.textContent = ''; addHeader(grid);
     card.forEach((text, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'cell'; b.dataset.i = i;
@@ -69,6 +69,7 @@
     LINES.forEach(l => { if (l.every(on)) l.forEach(i => winning.add(i)); });
     document.querySelectorAll('.cell').forEach(c => c.classList.toggle('win', winning.has(+c.dataset.i) && +c.dataset.i !== FREE));
     $('bingo-banner').hidden = winning.size === 0;
+    $('mark-count').textContent = `${marks.size} of 24`;
   }
 
   function showCard(){
@@ -121,41 +122,55 @@
     if (cur) lines.push(cur); return lines;
   }
   function drawImage(detail = false){
-    const W = detail ? 960 : 720, pad = 48, gap = detail ? 10 : 12, cell = (W - pad*2 - gap*4) / 5, gridTop = 210;
-    const H = gridTop + 5*cell + 4*gap + 170;
+    const W = detail ? 960 : 720, pad = 44, gap = detail ? 9 : 11, tw = (W - pad*2 - gap*4) / 5, th = tw * 1.2;
+    const headTop = 200, hd = 56, gridTop = headTop + hd + 16;
+    const H = Math.round(gridTop + 5*th + 4*gap + 150);
     const card = buildCard(seed);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const ctx = cv.getContext('2d'); const serif = '"Fraunces", Georgia, serif', sans = '"Atkinson Hyperlegible", system-ui, sans-serif';
-    ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, W, H);
-    ctx.lineWidth = 8; ctx.strokeStyle = '#1f6b45'; roundRect(ctx, 14, 14, W-28, H-28, 28); ctx.stroke();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#b3262d'; roundRect(ctx, 26, 26, W-52, H-52, 22); ctx.stroke();
+    const ctx = cv.getContext('2d');
+    const display = '"Bricolage Grotesque", system-ui, sans-serif', sans = '"Atkinson Hyperlegible", system-ui, sans-serif';
+    const PINE = '#17402c', GOLD = '#f1c15b', CREAM = '#fbf4e4', RED = '#b3262d', INK = '#1d2a22';
+    ctx.fillStyle = PINE; ctx.fillRect(0, 0, W, H);
+    ctx.lineWidth = 3; ctx.strokeStyle = '#e0a93b'; roundRect(ctx, 16, 16, W-32, H-32, 26); ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#b3262d'; ctx.font = `italic 800 52px ${serif}`; ctx.fillText('Christmas Movie Bingo', W/2, 100);
-    ctx.fillStyle = '#1f6b45'; ctx.font = `700 28px ${serif}`;
-    fitText(ctx, nickname, W - 160, 28, s => `700 ${s}px ${serif}`); ctx.fillText(nickname, W/2, 146);
+    ctx.fillStyle = GOLD; ctx.font = `700 52px ${display}`; ctx.fillText('Christmas Movie Bingo', W/2, 98);
+    ctx.fillStyle = CREAM; fitText(ctx, nickname, W - 160, 30, s => `700 ${s}px ${display}`); ctx.fillText(nickname, W/2, 142);
     const n = marks.size, l = lineCount();
-    ctx.fillStyle = '#5d6b63'; ctx.font = `22px ${sans}`;
-    ctx.fillText(`${n}/24 squares · ${l} ${l === 1 ? 'line' : 'lines'}${l ? ' · BINGO!' : ''}`, W/2, 180);
+    ctx.fillStyle = '#c9d8cb'; ctx.font = `22px ${sans}`;
+    ctx.fillText(`${n}/24 squares \u00b7 ${l} ${l === 1 ? 'line' : 'lines'}${l ? ' \u00b7 BINGO!' : ''}`, W/2, 178);
+    'BINGO'.split('').forEach((L, c) => {
+      const cx = pad + c * (tw + gap) + tw/2, cy = headTop + hd/2, r = Math.min(26, tw/2 - 2);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = GOLD; ctx.fill();
+      ctx.fillStyle = PINE; ctx.font = `700 ${Math.round(r * 1.15)}px ${display}`; ctx.textBaseline = 'middle'; ctx.fillText(L, cx, cy + 1); ctx.textBaseline = 'alphabetic';
+    });
     for (let i = 0; i < 25; i++){
-      const x = pad + (i % 5) * (cell + gap), y = gridTop + Math.floor(i / 5) * (cell + gap);
-      roundRect(ctx, x, y, cell, cell, 14);
-      if (i === FREE){ ctx.fillStyle = '#f6dc8f'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#b3262d'; ctx.stroke();
-        ctx.fillStyle = '#b3262d'; ctx.font = `${cell*0.5}px ${serif}`; ctx.textBaseline = 'middle'; ctx.fillText('★', x+cell/2, y+cell/2+3); ctx.textBaseline = 'alphabetic'; }
-      else if (marks.has(i)){ ctx.fillStyle = '#3aa56b'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#1f6b45'; ctx.stroke(); }
-      else { ctx.fillStyle = '#eef0ea'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#d6cdbd'; ctx.stroke(); }
-      if (detail && i !== FREE){
-        const txt = card[i], maxW = cell - 16; let size = 20, lines;
+      const x = pad + (i % 5) * (tw + gap), y = gridTop + Math.floor(i / 5) * (th + gap);
+      roundRect(ctx, x, y, tw, th, 12);
+      if (i === FREE){
+        const g = ctx.createLinearGradient(x, y, x + tw, y + th); g.addColorStop(0, '#f6dc8f'); g.addColorStop(1, '#e0a93b'); ctx.fillStyle = g; ctx.fill();
+        ctx.fillStyle = RED; ctx.font = `${Math.round(tw*0.5)}px ${sans}`; ctx.textBaseline = 'middle'; ctx.fillText('\u2605', x + tw/2, y + th/2 + 2); ctx.textBaseline = 'alphabetic';
+        continue;
+      }
+      const on = marks.has(i);
+      ctx.fillStyle = on ? RED : CREAM; ctx.fill();
+      if (on){ // small crisp X in the upper corner
+        const s = tw * 0.14, x1 = x + tw - 10 - s, y1 = y + 10;
+        ctx.strokeStyle = CREAM; ctx.lineWidth = 3.2; ctx.lineCap = 'square';
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 + s, y1 + s); ctx.moveTo(x1 + s, y1); ctx.lineTo(x1, y1 + s); ctx.stroke();
+      }
+      if (detail){
+        const txt = tileLabel(card[i]), maxW = tw - 14; let size = 20, lines;
         for (; size >= 11; size--){ ctx.font = `700 ${size}px ${sans}`; lines = wrapLines(ctx, txt, maxW);
-          if (lines.length * size * 1.18 <= cell - 16 && lines.every(l => ctx.measureText(l).width <= maxW)) break; }
-        ctx.fillStyle = marks.has(i) ? '#fff' : '#5d6b63'; ctx.textBaseline = 'middle';
-        const lh = size * 1.18, y0 = y + cell/2 - (lines.length - 1) * lh / 2;
-        lines.forEach((l, k) => ctx.fillText(l, x + cell/2, y0 + k * lh)); ctx.textBaseline = 'alphabetic';
+          if (lines.length * size * 1.18 <= th - 30 && lines.every(w => ctx.measureText(w).width <= maxW)) break; }
+        ctx.fillStyle = on ? CREAM : INK; ctx.textBaseline = 'middle';
+        const lh = size * 1.18, y0 = y + th/2 + 6 - (lines.length - 1) * lh / 2;
+        lines.forEach((w, k) => ctx.fillText(w, x + tw/2, y0 + k * lh)); ctx.textBaseline = 'alphabetic';
       }
     }
-    const by = gridTop + 5*cell + 4*gap + 54;
-    if (movie.title){ ctx.fillStyle = '#1f2a24'; fitText(ctx, '🎬 ' + movie.title, W - 120, 28, s => `700 ${s}px ${serif}`); ctx.fillText('🎬 ' + movie.title, W/2, by); }
-    ctx.fillStyle = '#5d6b63'; ctx.font = `18px ${sans}`;
-    ctx.fillText(siteUrl().replace(/^https?:\/\//, ''), W/2, H - 56);
+    const by = gridTop + 5*th + 4*gap + 56;
+    if (movie.title){ ctx.fillStyle = CREAM; fitText(ctx, '\ud83c\udfac ' + movie.title, W - 120, 28, s => `700 ${s}px ${display}`); ctx.fillText('\ud83c\udfac ' + movie.title, W/2, by); }
+    ctx.fillStyle = '#9fb8a5'; ctx.font = `18px ${sans}`;
+    ctx.fillText(siteUrl().replace(/^https?:\/\//, ''), W/2, H - 50);
     return cv;
   }
   let shareBlob = null;
@@ -168,7 +183,7 @@
   $('share-detail').addEventListener('change', () => { renderShare(); $('share-status').textContent = detail() ? 'Showing square names.' : 'Square names hidden.'; });
   $('share').addEventListener('click', async () => {
     $('share-status').textContent = '';
-    try { await Promise.all(['italic 800 52px Fraunces', '700 28px Fraunces', '700 20px "Atkinson Hyperlegible"', '400 20px "Atkinson Hyperlegible"'].map(f => document.fonts.load(f))); } catch {}
+    try { await Promise.all(['700 52px "Bricolage Grotesque"', '700 28px "Bricolage Grotesque"', '700 20px "Atkinson Hyperlegible"', '400 20px "Atkinson Hyperlegible"'].map(f => document.fonts.load(f))); } catch {}
     renderShare();
     $('share-native').hidden = !navigator.share;
     dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');

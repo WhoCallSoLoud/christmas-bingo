@@ -1,5 +1,5 @@
 (() => {
-  const { safeLink, fillCell } = window.Bingo;
+  const { safeLink, fillCell, addHeader } = window.Bingo;
   const $ = id => document.getElementById(id);
   const LB = String(window.LEADERBOARD_URL || '').trim();
   const params = new URLSearchParams(location.search);
@@ -20,7 +20,8 @@
       $('view-score').textContent = `${row.squares}/24 squares · ${row.lines} ${row.lines === 1 ? 'line' : 'lines'}${row.lines ? ' 🎉' : ''}`;
       const link = safeLink(row.link), mv = $('view-movie');
       if (row.movie){ mv.textContent = '🎬 '; if (link){ const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = row.movie; mv.appendChild(a); } else mv.append(row.movie); }
-      const grid = $('view-grid');
+      const grid = $('view-grid'); addHeader(grid);
+      $('view-frame-name').textContent = 'Bingo card'; $('view-frame-count').textContent = `${row.squares} of 24`;
       row.card.forEach((text, i) => {
         const c = document.createElement('div'); c.className = 'cell'; c.setAttribute('role', 'listitem');
         if (i === 12){ c.classList.add('free'); c.innerHTML = '<span class="star">★</span><span class="main">FREE</span>'; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10291d">
 <title>Bingo card · Christmas Movie Bingo</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header class="site-header"><h1><span class="kicker">✦ A holiday-movie watch-along ✦</span>Christmas Movie <em>Bingo</em></h1></header>
@@ -17,12 +17,15 @@
       <span id="view-score" class="note"></span>
       <span id="view-movie"></span>
     </div>
-    <div id="view-grid" class="grid" role="list" aria-label="Bingo card"></div>
-    <p class="hint">Green squares have been spotted. <a href="./">Play your own card</a></p>
+    <div class="board-frame">
+      <div class="board-head"><b id="view-frame-name"></b><i id="view-frame-count"></i></div>
+      <div id="view-grid" class="grid" role="list" aria-label="Bingo card"></div>
+    </div>
+    <p class="hint">Squares marked with an X have been spotted. <a href="./">Play your own card</a></p>
   </div>
 </main>
-<script src="config.js?v=12"></script>
-<script src="shared.js?v=12"></script>
-<script src="view.js?v=12"></script>
+<script src="config.js?v=13"></script>
+<script src="shared.js?v=13"></script>
+<script src="view.js?v=13"></script>
 </body>
 </html>
