@@ -33,4 +33,4 @@ The optional themes add Vintage (IM Fell English, Libre Caslon Text), Nordic (Yo
 ## Themes
 Bingo is the default. Vintage, Nordic and Quirky are picked with the buttons under the title and saved in the browser (`bingo:theme`). Each is a block of CSS variables plus rules scoped to `:root[data-theme="..."]` in `style.css`; the share image reads the same variables.
 
-Tile text uses shorter wording for the longest squares (see `TILE_LABELS` in `shared.js`). The full text stays in `bingo-items.json` and is what shares and the leaderboard card view use.
+Tiles show each square's full wording from `bingo-items.json`; the longest ones use a smaller type size to fit.
