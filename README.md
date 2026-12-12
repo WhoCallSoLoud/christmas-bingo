@@ -28,4 +28,9 @@ There are no logins, so the board runs on trust. The script recomputes lines fro
 ## Fonts
 The site title uses Fraunces. Other headings and the B-I-N-G-O letters use Bricolage Grotesque, and body and tile text use Atkinson Hyperlegible. Both are self-hosted in `fonts/` under the SIL Open Font License (license files included).
 
+The optional themes add Vintage (IM Fell English, Libre Caslon Text), Nordic (Young Serif, Work Sans) and Quirky (Jost). All are self-hosted in `fonts/` under their open licenses (license files included).
+
+## Themes
+Bingo is the default. Vintage, Nordic and Quirky are picked with the buttons under the title and saved in the browser (`bingo:theme`). Each is a block of CSS variables plus rules scoped to `:root[data-theme="..."]` in `style.css`; the share image reads the same variables.
+
 Tile text uses shorter wording for the longest squares (see `TILE_LABELS` in `shared.js`). The full text stays in `bingo-items.json` and is what shares and the leaderboard card view use.
