@@ -16,7 +16,7 @@ window.Bingo = {
     const main = document.createElement('span'); main.className = 'main'; main.textContent = m ? m[1] : label;
     el.appendChild(main);
     if (m){ const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = m[2]; el.appendChild(sub); }
-    const len = label.length; if (len > 34) el.dataset.len = len > 50 ? 'xl' : 'l';
+    const len = label.length, word = Math.max(...label.split(/[\s-]+/).map(w => w.length)); const lvl = (len > 50 || word >= 11) ? 'xl' : (len > 34 || word >= 8) ? 'l' : ''; if (lvl) el.dataset.len = lvl;
     el.title = text;
   },
   // The B-I-N-G-O header row, appended to a grid element.
