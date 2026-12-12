@@ -318,19 +318,19 @@
   // theme picker
   (function(){
     const box = document.getElementById('theme-picker'); if (!box) return;
-    const THEMES = [['evergreen','Evergreen','#17402c'],['candy','Candy cane','#a51c26'],['midnight','Midnight','#16254d'],['cranberry','Cranberry','#5a1838'],['frost','Frost','#2b6b8f']];
-    const cur = () => document.documentElement.getAttribute('data-theme') || 'evergreen';
+    const THEMES = [['bingo','Bingo'],['vintage','Vintage'],['nordic','Nordic'],['quirky','Quirky']];
+    const ids = THEMES.map(t => t[0]);
+    const cur = () => { const t = document.documentElement.getAttribute('data-theme'); return ids.includes(t) ? t : 'bingo'; };
     function paint(){ box.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === cur()))); }
-    THEMES.forEach(([id, name, col]) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.dataset.t = id;
-      b.title = name; b.setAttribute('aria-label', name + ' theme'); b.style.background = col;
+    THEMES.forEach(([id, name]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.dataset.t = id; b.textContent = name;
       b.addEventListener('click', () => {
-        if (id === 'evergreen') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', id);
-        try { id === 'evergreen' ? localStorage.removeItem('bingo:theme') : localStorage.setItem('bingo:theme', id); } catch (e) {}
+        if (id === 'bingo') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', id);
+        try { id === 'bingo' ? localStorage.removeItem('bingo:theme') : localStorage.setItem('bingo:theme', id); } catch (e) {}
         paint();
       });
       box.appendChild(b);
     });
     paint();
   })();
-})();
+  })();
