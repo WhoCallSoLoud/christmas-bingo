@@ -321,8 +321,7 @@
     const THEMES = [['bingo','Bingo'],['vintage','Vintage'],['nordic','Nordic'],['quirky','Quirky']];
     const ids = THEMES.map(t => t[0]);
     const cur = () => { const t = document.documentElement.getAttribute('data-theme'); return ids.includes(t) ? t : 'bingo'; };
-    const KICK = {bingo:'\u2726 A holiday-movie watch-along \u2726', vintage:"Being a faithful account of the season's good cheer", nordic:'God Jul', quirky:'A holiday in twenty-four parts'};
-    function paint(){ const k = document.querySelector('.kicker'); if (k) k.textContent = KICK[cur()]; box.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === cur()))); }
+    function paint(){ box.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === cur()))); }
     THEMES.forEach(([id, name]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.dataset.t = id; b.textContent = name;
       b.addEventListener('click', () => {
